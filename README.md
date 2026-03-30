@@ -577,26 +577,25 @@ serve(plugin, {
 
 ## Architecture
 
-```
-                          Orbflow Engine
-┌──────────────────────────────────────────────────────┐
-│                                                      │
-│  ┌──────────┐    ┌──────────┐    ┌───────────────┐  │
-│  │  Server   │    │  Worker  │    │ Plugin Loader │  │
-│  │ (HTTP/    │    │ (task    │    │ (discovery +  │  │
-│  │  gRPC)    │    │  exec)   │    │  lifecycle)   │  │
-│  └──────────┘    └──────────┘    └───────┬───────┘  │
-│                                          │          │
-└──────────────────────────────────────────┼──────────┘
-                                           │
-                          gRPC (HTTP/2)    │
-                    ┌──────────────────────┤
-                    │                      │
-            ┌───────▼───────┐      ┌───────▼───────┐
-            │  Your Plugin  │      │ Other Plugin   │
-            │  (@orbflow/   │      │ (Python SDK,   │
-            │   sdk)        │      │  custom, etc.) │
-            └───────────────┘      └────────────────┘
+```mermaid
+graph TD
+    subgraph Engine["Orbflow Engine"]
+        Server["Server\n(HTTP / gRPC)"]
+        Worker["Worker\n(task execution)"]
+        Loader["Plugin Loader\n(discovery + lifecycle)"]
+    end
+
+    Loader -- "gRPC (HTTP/2)" --> YourPlugin["Your Plugin\n(@orbflow/sdk)"]
+    Loader -- "gRPC (HTTP/2)" --> OtherPlugin["Other Plugins\n(Python SDK, custom)"]
+    Worker --> Loader
+    Server --> Worker
+
+    style Engine fill:#1a1a2e,stroke:#7C5CFC,stroke-width:2px,color:#fff
+    style YourPlugin fill:#7C5CFC,stroke:#5a3fd4,stroke-width:2px,color:#fff
+    style OtherPlugin fill:#2d2d44,stroke:#555,stroke-width:1px,color:#aaa
+    style Server fill:#2d2d44,stroke:#7C5CFC,color:#fff
+    style Worker fill:#2d2d44,stroke:#7C5CFC,color:#fff
+    style Loader fill:#2d2d44,stroke:#7C5CFC,color:#fff
 ```
 
 **How it works:**
