@@ -624,8 +624,8 @@ graph TD
 ### Setup
 
 ```bash
-git clone https://github.com/orbflow-dev/orbflow-sdk-typescript.git
-cd orbflow-sdk-typescript
+git clone https://github.com/orbflow-dev/orbflow-typescript.git
+cd orbflow-typescript
 npm install
 ```
 
