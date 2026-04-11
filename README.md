@@ -18,6 +18,7 @@ Build custom action and trigger nodes that appear in the Orbflow visual workflow
 - [Handler Context](#handler-context-executecontext)
 - [Return Values](#return-values)
 - [Plugin Manifest](#plugin-manifest)
+- [Publishing to the Marketplace](#publishing-to-the-marketplace)
 - [Examples](#examples)
 - [Architecture](#architecture)
 - [Development](#development)
@@ -400,6 +401,35 @@ When deploying as a managed plugin, create an `orbflow-plugin.json` in your plug
 | `tags` | No | Searchable tags |
 | `repository` | No | Source code URL |
 | `license` | No | SPDX license identifier |
+
+## Publishing to the Marketplace
+
+`orbflow-plugin.json` is the runtime manifest for managed plugins. Marketplace publication uses a separate entry in `orbflow-dev/orbflow-plugins/plugins.json` with `repo`, `path`, `git_ref`, and `checksum`.
+
+The optional `repository` field in `orbflow-plugin.json` is informational only. Orbflow installs community plugins from the registry entry's pinned git ref and verifies the SHA-256 checksum of that exact archive.
+
+Recommended workflow:
+
+```yaml
+name: Publish to Orbflow Registry
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: orbflow-dev/publish-plugin-action@v1
+        with:
+          token: ${{ secrets.ORBFLOW_PUBLISH_TOKEN }}
+```
+
+After you add `ORBFLOW_PUBLISH_TOKEN` to your repository secrets, push a version tag and the action will compute the checksum and open a registry PR for you. If you submit manually instead, pin `git_ref` to an immutable tag or commit and compute the checksum from that exact tarball.
 
 ## Examples
 
